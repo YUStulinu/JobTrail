@@ -1,5 +1,7 @@
 # JobTrail
 
+> **Use it from your AI agent.** The [CV Match and Cover Letter with Checked Claims](https://agensi.io/skills/cv-match-and-cover-letter-with-checked-claims) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you.
+
 A job application tracker for people actually job hunting. Track every application on a Kanban board, see exactly how your CV matches each job ad — keyword by keyword, the way an applicant tracking system (ATS) reads it — and draft a cover letter built only from your real experience.
 
 ## What it does
