@@ -89,3 +89,20 @@ test('score bands', () => {
   assert.equal(computeScore(reqs(5, 10)).band, 'fair');
   assert.equal(computeScore(reqs(3, 10)).band, 'weak');
 });
+
+test('skill names that are everyday words need to be written as a skill', () => {
+  const { containsSkill } = require('../lib/text');
+  const { verifyRequirements } = require('../lib/scoring');
+  const plain = 'Project manager. Helped the team go live on time. I excel at communication. Planned the spring release.\n' +
+    'Swift response to clients was my main goal in a busy customer support role. Rust-free pipes.';
+  for (const t of ['Go', 'Excel', 'Spring', 'Swift', 'Rust']) assert.equal(containsSkill(plain, t), false, t);
+  const reqs = verifyRequirements(['Go', 'Excel', 'Spring', 'Swift', 'Rust'].map((name) => ({ name, status: 'missing' })), plain);
+  assert.deepEqual(reqs.map((r) => r.status), ['missing', 'missing', 'missing', 'missing', 'missing']);
+  const claimed = verifyRequirements([{ name: 'Go', status: 'match', evidence: 'Helped the team go live on time' }], plain);
+  assert.equal(claimed[0].status, 'partial', 'a quote with only the everyday word is no evidence');
+
+  const skills = 'Backend developer writing services in Go and Rust.\nSkills: Go, Python, SQL\nTools\nExcel\n• Spring Boot\n' +
+    'Built reports in MS Excel. Swift, Kotlin and Java for mobile apps.';
+  for (const t of ['Go', 'Rust', 'Excel', 'Spring', 'Swift']) assert.equal(containsSkill(skills, t), true, t);
+  assert.equal(containsSkill('Python and SQL', 'Python'), true, 'other skills match as before');
+});
