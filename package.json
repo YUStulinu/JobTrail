@@ -1,7 +1,7 @@
 {
   "name": "jobtrail",
-  "version": "1.1.0",
-  "description": "Job application tracker with a Kanban board, CV-to-job match analysis (ATS-style keyword gaps), and tailored cover letters, powered by Claude.",
+  "version": "1.2.0",
+  "description": "Job application tracker with a Kanban board, CV-to-job match analysis (ATS-style keyword gaps), a tailored CV and cover letter as Word or PDF, every claim checked against your CV.",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {

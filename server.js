@@ -9,6 +9,9 @@ const ai = require('./lib/ai');
 const { extractText, cleanText, checkCvHealth } = require('./lib/parse');
 const { buildResult } = require('./lib/scoring');
 const { hash, numbersNotIn } = require('./lib/text');
+const { resumeFromAnalysis, letterBlocks } = require('./lib/resume');
+const { docxFromBlocks } = require('./lib/docx');
+const { pdfFromBlocks } = require('./lib/pdf');
 
 const app = express();
 const PORT = process.env.PORT || 3005;
@@ -225,6 +228,55 @@ app.post('/api/jobs/:id/cover-letter', route(async (req, res) => {
     updatedAt: new Date().toISOString()
   };
   res.json({ job: await store.updateJob(job.id, { coverLetter, cvId: cv.id }) });
+}));
+
+/* ------------------------------------------------------------------ *
+ * Files: the tailored CV and the cover letter as Word or PDF
+ * ------------------------------------------------------------------ */
+
+const safeName = (s) => String(s || '').replace(/[\\/:*?"<>|\r\n]+/g, '_').slice(0, 120);
+
+function sendDocument(res, blocks, format, name, title) {
+  if (format === 'pdf') {
+    const { pdf } = pdfFromBlocks(blocks, { title });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(name)}.pdf"`);
+    return res.send(pdf);
+  }
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(name)}.docx"`);
+  return res.send(docxFromBlocks(blocks, { title }));
+}
+
+/** The CV of the last analysis, with the rewrites and summary that pass the checks. */
+async function tailoredCv(job) {
+  if (!job.analysis) throw badRequest('Run the match analysis first: the tailored CV is built from it.');
+  const cv = await store.getCv(job.analysis.cvId);
+  if (!cv) throw badRequest('The CV this analysis was made with has been deleted. Run the analysis again.');
+  return { cv, ...resumeFromAnalysis(cv.text, job.analysis) };
+}
+
+app.get('/api/jobs/:id/tailored-cv', route(async (req, res) => {
+  const job = await store.getJob(req.params.id);
+  if (!job) throw notFound('Job');
+  const { applied, skipped, text } = await tailoredCv(job);
+  res.json({ applied, skipped, text });
+}));
+
+app.get('/api/jobs/:id/tailored-cv/:format(docx|pdf)', route(async (req, res) => {
+  const job = await store.getJob(req.params.id);
+  if (!job) throw notFound('Job');
+  const { cv, blocks } = await tailoredCv(job);
+  const name = safeName(`CV - ${job.company || 'company'} - ${job.role || 'role'}`);
+  sendDocument(res, blocks, req.params.format, name, cv.label);
+}));
+
+app.post('/api/letter-file/:format(docx|pdf)', route(async (req, res) => {
+  const text = String(req.body.letter || '').trim();
+  if (!text) throw badRequest('The letter is empty.');
+  const subject = String(req.body.subject || '').trim();
+  const blocks = [...(subject ? [{ type: 'para', text: `Subject: ${subject}` }] : []), ...letterBlocks(text)];
+  sendDocument(res, blocks, req.params.format, safeName(req.body.name || 'Cover letter'), 'Cover letter');
 }));
 
 /* ------------------------------------------------------------------ *

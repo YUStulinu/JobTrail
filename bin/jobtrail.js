@@ -7,8 +7,15 @@
  *   jobtrail schema                                the analysis format to fill in
  *   jobtrail match --cv CV_FILE --analysis FILE [--job JOB_FILE]
  *                                                  claims checked against the CV, score by a fixed formula
- *   jobtrail letter --cv CV_FILE --letter FILE [--notes FILE] [--analysis FILE]
- *                                                  numbers and skills in a cover letter that the CV does not show
+ *   jobtrail letter --cv CV_FILE --letter FILE [--notes FILE] [--analysis FILE] [--out letter.docx|letter.pdf]
+ *                                                  numbers and skills in a cover letter that the CV does not show;
+ *                                                  --out writes the letter only when the check passes
+ *   jobtrail resume --cv CV_FILE --plan FILE [--analysis FILE] [--job JOB_FILE]
+ *                   [--out cv.docx] [--pdf cv.pdf] [--md cv.md] [--paper a4|letter]
+ *                                                  a complete tailored CV, every line checked against the CV,
+ *                                                  written as Word/PDF/Markdown only when nothing is left to fix
+ *   jobtrail resume --cv CV_FILE --analysis FILE [--out cv.docx] [--pdf cv.pdf]
+ *                                                  without a plan: the CV with the analysis's checked rewrites
  *
  * Every answer is JSON on standard output. FILE may be "-" for standard input.
  */
@@ -16,6 +23,9 @@ const fs = require('fs');
 const path = require('path');
 const { extractText, checkCvHealth } = require('../lib/parse');
 const { checkMatch, checkLetter, SCHEMA } = require('../lib/check');
+const { checkResume, resumeFromAnalysis, letterBlocks, blocksToMarkdown, RESUME_SCHEMA } = require('../lib/resume');
+const { docxFromBlocks } = require('../lib/docx');
+const { pdfFromBlocks } = require('../lib/pdf');
 
 function fail(msg) {
   process.stderr.write(`error: ${msg}\n`);
@@ -64,6 +74,35 @@ function readJson(p) {
   }
 }
 
+/**
+ * Writes blocks as .docx or .pdf (by the extension), then reads the file back: the text an ATS
+ * extracts from it must be the text that was checked.
+ */
+async function writeOut(blocks, { out, paper, title }) {
+  const ext = path.extname(out).toLowerCase();
+  const expected = blocks.map((b) => [b.text, b.right].filter(Boolean).join(' ')).join(' ');
+  const words = (t) => String(t).normalize('NFC').replace(/\u2022/g, ' ').split(/\s+/).filter(Boolean);
+  if (ext === '.docx') {
+    const buf = docxFromBlocks(blocks, { paper, title });
+    fs.writeFileSync(out, buf);
+    const back = await extractText(buf, 'x.docx');
+    const same = words(back).join(' ') === words(expected).join(' ');
+    return [{ file: out, bytes: buf.length, readBack: same ? 'same text as checked' : 'DIFFERENT text: do not send it' }];
+  }
+  if (ext === '.pdf') {
+    const { pdf, pages, replaced } = pdfFromBlocks(blocks, { paper, title });
+    fs.writeFileSync(out, pdf);
+    const r = { file: out, bytes: pdf.length, pages };
+    if (replaced.length) r.replacedCharacters = `${replaced.join(' ')}: the PDF fonts cannot show these, so they were written without the accent. Send the .docx if a name changed.`;
+    return [r];
+  }
+  if (ext === '.md' || ext === '.txt') {
+    fs.writeFileSync(out, blocksToMarkdown(blocks), 'utf8');
+    return [{ file: out }];
+  }
+  fail(`--out must end in .docx, .pdf, .md or .txt: ${out}`);
+}
+
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const a = args(rest);
@@ -76,7 +115,7 @@ async function main() {
       break;
     }
     case 'schema':
-      emit(SCHEMA);
+      emit({ ...SCHEMA, ...RESUME_SCHEMA, resumeRules: RESUME_SCHEMA.rules, rules: SCHEMA.rules });
       break;
     case 'match': {
       if (!a.cv || !a.analysis) fail('usage: jobtrail match --cv CV_FILE --analysis FILE [--job JOB_FILE]');
@@ -91,11 +130,41 @@ async function main() {
       const letter = readFile(a.letter).toString('utf8');
       const notes = a.notes ? readFile(a.notes).toString('utf8') : '';
       const analysis = a.analysis ? readJson(a.analysis) : null;
-      emit(checkLetter(letter, await cvText(a.cv), notes, analysis));
+      const result = checkLetter(letter, await cvText(a.cv), notes, analysis);
+      if (a.out) {
+        result.written = result.ok ? await writeOut(letterBlocks(letter), { out: a.out, paper: a.paper, title: 'Cover letter' }) : [];
+        if (!result.ok) result.notWritten = 'Fix numbersNotInCv and skillsNotInCv first, then run again.';
+      }
+      emit(result);
+      break;
+    }
+    case 'resume': {
+      if (!a.cv || (!a.plan && !a.analysis)) fail('usage: jobtrail resume --cv CV_FILE --plan FILE [--analysis FILE] [--job JOB_FILE] [--out FILE.docx] [--pdf FILE.pdf] [--md FILE.md]');
+      const cv = await cvText(a.cv);
+      const analysis = a.analysis ? readJson(a.analysis) : null;
+      const job = a.job ? readFile(a.job).toString('utf8') : '';
+      let result;
+      if (a.plan) {
+        const plan = readJson(a.plan);
+        result = checkResume(plan.resume || plan, cv, { analysis, jobText: job });
+      } else {
+        result = { ok: true, problems: [], ...resumeFromAnalysis(cv, analysis) };
+      }
+      const title = (result.blocks.find((b) => b.type === 'name') || {}).text || 'CV';
+      const files = [];
+      if (result.ok) {
+        if (a.out) files.push(...await writeOut(result.blocks, { out: a.out, paper: a.paper, title }));
+        if (a.pdf) files.push(...await writeOut(result.blocks, { out: a.pdf, paper: a.paper, title }));
+        if (a.md) { fs.writeFileSync(a.md, blocksToMarkdown(result.blocks), 'utf8'); files.push({ file: a.md }); }
+      } else if (a.out || a.pdf || a.md) {
+        result.notWritten = 'Nothing written: fix every item in problems, then run again.';
+      }
+      delete result.blocks;
+      emit({ ...result, written: files });
       break;
     }
     default:
-      fail('usage: jobtrail cv|schema|match|letter ... (see the comment at the top of bin/jobtrail.js)');
+      fail('usage: jobtrail cv|schema|match|letter|resume ... (see the comment at the top of bin/jobtrail.js)');
   }
 }
 

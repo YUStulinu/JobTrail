@@ -369,6 +369,17 @@ function renderMatch(job) {
         <p class="fine">Anything in [brackets] is a placeholder — replace it with a real figure or remove it.</p>
       </section>` : ''}
 
+    <section class="block">
+      <div class="block-head">
+        <h3>Your CV, tailored for this job</h3>
+        <span>
+          <button type="button" class="btn btn-quiet btn-small" data-cv-file="docx">Download .docx</button>
+          <button type="button" class="btn btn-quiet btn-small" data-cv-file="pdf">Download .pdf</button>
+        </span>
+      </div>
+      <p class="fine" id="tailoredInfo">Your CV as it is, with the summary and the line rewrites above put in where they pass the checks against your CV. Nothing is added; a plain one-column layout that ATS software reads.</p>
+    </section>
+
     ${a.atsTips.length ? `
       <section class="block">
         <h3>ATS tips for this CV</h3>
@@ -388,6 +399,39 @@ function renderMatch(job) {
   $$('[data-copy-rewrite]', panel).forEach((btn) => btn.addEventListener('click', () => {
     copyText(a.bulletSuggestions[Number(btn.dataset.copyRewrite)].improved, 'Line copied');
   }));
+  $$('[data-cv-file]', panel).forEach((btn) => btn.addEventListener('click', () => withBusy(btn, 'Preparing…', async () => {
+    try {
+      await downloadFile(`/api/jobs/${currentId}/tailored-cv/${btn.dataset.cvFile}`);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  })));
+  fetch(`/api/jobs/${currentId}/tailored-cv`).then((r) => (r.ok ? r.json() : null)).then((t) => {
+    const info = $('#tailoredInfo');
+    if (!t || !info) return;
+    const skipped = t.skipped.length ? ` ${t.skipped.length} left out because they would add something your CV does not say.` : '';
+    info.textContent = `Your CV with ${t.applied.length} change${t.applied.length === 1 ? '' : 's'} from this analysis.${skipped} Nothing is added; a plain one-column layout that ATS software reads.`;
+  }).catch(() => {});
+}
+
+/** Downloads a file from the server (GET, or POST with a JSON body) under the name it sends. */
+async function downloadFile(url, body) {
+  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  if (!res.ok) {
+    let msg = 'The file could not be made.';
+    try { msg = (await res.json()).error || msg; } catch {}
+    throw new Error(msg);
+  }
+  const blob = await res.blob();
+  const cd = res.headers.get('Content-Disposition') || '';
+  const name = decodeURIComponent((cd.match(/filename="([^"]+)"/) || [])[1] || 'document');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 function wireAnalyze(panel) {
@@ -472,6 +516,8 @@ function renderLetter(job) {
           <button type="button" class="btn btn-primary" id="letterSave">Save edits</button>
           <button type="button" class="btn btn-quiet" id="letterCopy">Copy letter</button>
           <button type="button" class="btn btn-quiet" id="letterDownload">Download .txt</button>
+          <button type="button" class="btn btn-quiet" data-letter-file="docx">.docx</button>
+          <button type="button" class="btn btn-quiet" data-letter-file="pdf">.pdf</button>
         </div>
         <p class="fine">Read it through before sending — check every claim is accurate and that it sounds like you.</p>
       </section>` : ''}
@@ -527,4 +573,14 @@ function renderLetter(job) {
     const subject = $('#letterSubject').value.trim();
     downloadText(name, (subject ? `Subject: ${subject}\n\n` : '') + textArea.value);
   });
+  $$('[data-letter-file]').forEach((btn) => btn.addEventListener('click', () => withBusy(btn, '…', async () => {
+    try {
+      await downloadFile(`/api/letter-file/${btn.dataset.letterFile}`, {
+        letter: textArea.value, subject: $('#letterSubject').value,
+        name: `Cover letter - ${job.company || 'company'} - ${job.role || 'role'}`
+      });
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  })));
 }

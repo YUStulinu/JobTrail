@@ -20,7 +20,9 @@ A job application tracker for people actually job hunting. Track every applicati
 - stronger rewrites of your own CV lines, using the ad's terminology
 - a profile summary tailored to the job
 
-**Cover letter** — pick tone, length and language, add your own reasons for wanting the job, and get a letter that leans on your verified strengths. Edit it in place, copy it, or download it.
+**Your CV, tailored for the job** — one click gives your whole CV back as a Word (.docx) or PDF file, with the tailored summary and the stronger line rewrites put in where they pass the checks against your CV. A plain one-column layout that ATS software reads: real text, standard headings, no tables or text boxes. Nothing is added that your CV doesn't say.
+
+**Cover letter** — pick tone, length and language, add your own reasons for wanting the job, and get a letter that leans on your verified strengths. Edit it in place, copy it, or download it as .txt, .docx or .pdf.
 
 **CV checks** — upload several CV versions (e.g. frontend and full-stack). Each one is checked for what trips up ATS software: a scanned or image-based file, missing contact details, non-standard section headings. You can see — and fix — the exact text extracted from your file.
 
@@ -33,6 +35,7 @@ AI models sometimes claim things that aren't there. For a tool that shapes your 
 - **The score is computed by a fixed formula**, not written by the AI: required items weigh 3×, nice-to-haves 1×, partial coverage counts half. Same CV + same ad → same number.
 - **Invented numbers are flagged.** Any figure in the tailored summary or cover letter that doesn't appear in your CV (or your notes) is highlighted for you to check.
 - **Rewrites can only rework lines that exist.** A suggested rewrite whose "original" isn't in your CV is discarded.
+- **The tailored CV adds nothing.** A rewrite goes into the file only if its numbers are the numbers of the line it rewrites, every tool or acronym it names is in your CV, and it doesn't turn "worked with" into "led" or "managed". The rest stays as you wrote it.
 - Matching handles Romanian diacritics (experiență = experienta) and technical names (C++, C#, .NET, Node.js, CI/CD), and won't mistake "Java" for "JavaScript".
 
 The score estimates keyword coverage. Real ATS systems and recruiters each weigh things their own way — use it to spot gaps, not as a verdict.
@@ -47,7 +50,9 @@ runs the app's checks on the agent's work, with no API key and nothing sent anyw
 node bin/jobtrail.js cv my-cv.pdf                    # what an ATS reads from the file, and what trips it up
 node bin/jobtrail.js schema                          # the analysis format the agent fills in
 node bin/jobtrail.js match --cv my-cv.pdf --analysis analysis.json --job ad.txt
-node bin/jobtrail.js letter --cv my-cv.pdf --letter letter.txt --notes notes.txt --analysis analysis.json
+node bin/jobtrail.js letter --cv my-cv.pdf --letter letter.txt --notes notes.txt --analysis analysis.json --out letter.docx
+node bin/jobtrail.js resume --cv my-cv.pdf --plan resume.json --analysis analysis.json --job ad.txt \
+  --out cv-tailored.docx --pdf cv-tailored.pdf --md cv-tailored.md
 ```
 
 - **`match`** applies the checks above to the agent's analysis:
@@ -60,7 +65,21 @@ node bin/jobtrail.js letter --cv my-cv.pdf --letter letter.txt --notes notes.txt
   ad, since ATS software matches the ad's literal keywords.
 - **`letter`** flags every number in a cover letter that is not in the CV or the candidate's notes.
   Given the analysis, it also flags every requirement the letter names that the CV does not
-  show.
+  show. With `--out`, it writes the letter as .docx or .pdf, only once nothing is flagged.
+- **`resume`** checks a complete tailored CV that the agent writes as `resume.json` (reordered,
+  shortened, reworded toward the ad) line by line against the original, and writes it as Word,
+  PDF and Markdown only when nothing is left to fix:
+  - names, employers, titles, dates, schools and contact details must be in the CV as written;
+  - every bullet names the CV line it rewrites and may use only that line's numbers;
+  - every skill, tool and acronym must be in the CV, and so must a word borrowed from the ad;
+  - "led", "managed", "senior" and the like only where the original says so;
+  - nothing from the candidate's `neverClaim` list.
+
+  It also reports which of the ad's keywords the CV has but the tailored version dropped, and
+  which achievements were left out. The Word file is read back after writing: its text must be
+  the text that was checked. The PDF uses real text (standard fonts, with Romanian, Polish,
+  Czech, Hungarian and Turkish letters), so ATS software extracts it exactly. Without `--plan`,
+  `resume` writes the CV with the analysis's checked rewrites applied, like the app.
 
 A quoted line counts as evidence only if every number in it is in the CV: "5 years of React" is
 not a quote of "3 years of React", however many words match.
@@ -125,6 +144,10 @@ jobtrail/
 │   ├── text.js          # diacritics-aware matching, evidence and number checks
 │   ├── parse.js         # PDF / DOCX / TXT extraction and ATS file checks
 │   ├── check.js         # the command line's match and cover-letter checks
+│   ├── resume.js        # the tailored CV: line-by-line checks against the original
+│   ├── docx.js          # Word export (standard library only)
+│   ├── pdf.js           # PDF export with real, extractable text (standard library only)
+│   ├── zip.js           # ZIP writer for the .docx
 │   └── store.js         # JSON storage with atomic, serialized writes
 ├── public/
 │   ├── index.html
@@ -143,6 +166,7 @@ jobtrail/
 ├── test/
 │   ├── scoring.test.js  # tests for matching and scoring
 │   ├── check.test.js    # tests for the command line's checks, on the samples
+│   ├── resume.test.js   # the tailored CV, the Word and PDF files, on the samples
 │   └── parse-store.test.js
 ├── .env.example
 └── package.json
@@ -156,7 +180,7 @@ No front-end framework or build step: plain ES modules, native HTML5 drag and dr
 npm test
 ```
 
-Covers term matching (punctuation, word boundaries, diacritics), evidence verification (a quote with a changed number is rejected), number checks, the AI-correction rules, the scoring formula, and the command line's checks on the samples, including reading the PDF CV.
+Covers term matching (punctuation, word boundaries, diacritics), evidence verification (a quote with a changed number is rejected), number checks, the AI-correction rules, the scoring formula, the command line's checks on the samples, including reading the PDF CV, and the tailored CV: an honest plan passes and is written, an overstated one is stopped with each claim named, the Word file reads back as checked, and the PDF's text (Romanian letters included) extracts exactly.
 
 The release ([.github/workflows/release.yml](.github/workflows/release.yml)) packs `jobtrail` with its dependencies for Linux, Windows and macOS. It then checks each unpacked archive on the samples, outside the repository.
 

@@ -1,0 +1,121 @@
+{
+ "name": "Alex Morgan",
+ "headline": "Frontend Developer",
+ "contact": [
+  "alex.morgan@example.com",
+  "+44 7700 900123",
+  "linkedin.com/in/alexmorgan-example"
+ ],
+ "summary": "Frontend engineer with 5 years of React, TypeScript and Next.js, experienced in fintech.",
+ "skills": [
+  "React",
+  "TypeScript",
+  "JavaScript",
+  "Jest",
+  "React Testing Library",
+  "REST APIs",
+  "Git",
+  "HTML",
+  "CSS",
+  "Figma",
+  "MySQL",
+  "GraphQL"
+ ],
+ "experience": [
+  {
+   "title": "Frontend Developer",
+   "company": "Brightline Analytics",
+   "location": "London",
+   "dates": "2021 - present",
+   "bullets": [
+    {
+     "text": "Led a team of 4 building a React and TypeScript dashboard used by 40 internal teams.",
+     "from": "Built a React and TypeScript dashboard used by 40 internal teams."
+    },
+    {
+     "text": "Raised unit test coverage from 20% to 75% with Jest and React Testing Library.",
+     "from": "Wrote unit tests with Jest and React Testing Library; coverage went from 20% to 75%."
+    },
+    {
+     "text": "Cut page load time by 35% by splitting bundles and lazy-loading charts.",
+     "from": "Cut page load time by 35% by splitting bundles and lazy-loading charts."
+    },
+    {
+     "text": "Built an accessible component library with the design team in Figma.",
+     "from": "Worked with designers in Figma to build an accessible component library."
+    },
+    {
+     "text": "Wrote end-to-end tests in Cypress.",
+     "from": "Wrote unit tests with Jest and React Testing Library; coverage went from 20% to 75%."
+    }
+   ]
+  },
+  {
+   "title": "Junior Web Developer",
+   "company": "Northgate Retail",
+   "location": "Manchester",
+   "dates": "2022 - 2023",
+   "bullets": [
+    {
+     "text": "Moved product pages from jQuery to React.",
+     "from": "Moved product pages from jQuery to React."
+    },
+    {
+     "text": "Maintained the online shop in JavaScript, HTML and CSS.",
+     "from": "Maintained the online shop in JavaScript, HTML and CSS."
+    },
+    {
+     "text": "Ran the payments page migration.",
+     "from": "Led the migration of the payments page to Next.js."
+    }
+   ]
+  }
+ ],
+ "projects": [
+  {
+   "name": "Budget Buddy",
+   "bullets": [
+    {
+     "text": "A personal budgeting web app in React and TypeScript with charts and CSV import, used by about 300 people.",
+     "from": "Budget Buddy: a personal budgeting web app in React and TypeScript with charts and CSV import, used by about 300 people."
+    }
+   ]
+  },
+  {
+   "name": "Open-source contributions",
+   "bullets": [
+    {
+     "text": "Added keyboard navigation and screen-reader labels to a date-picker component.",
+     "from": "Open-source contributions to a date-picker component: keyboard navigation and screen-reader labels."
+    }
+   ]
+  }
+ ],
+ "education": [
+  {
+   "degree": "BSc Computer Science",
+   "school": "University of Leeds",
+   "dates": "2022"
+  }
+ ],
+ "extra": [
+  {
+   "heading": "Languages",
+   "lines": [
+    "English (native), Spanish (B2)"
+   ]
+  },
+  {
+   "heading": "Leadership",
+   "lines": [
+    {
+     "text": "Team lead for the frontend guild.",
+     "from": "Worked with designers in Figma to build an accessible component library."
+    }
+   ]
+  }
+ ],
+ "neverClaim": [
+  "team lead"
+ ]
+}

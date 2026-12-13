@@ -8,7 +8,13 @@ A fictional candidate, Alex Morgan (`cv-alex-morgan.txt`, and the same CV as a P
 node bin/jobtrail.js cv samples/cv-alex-morgan.pdf
 node bin/jobtrail.js match --cv samples/cv-alex-morgan.pdf --analysis samples/analysis.json --job samples/job-frontend.txt
 node bin/jobtrail.js letter --cv samples/cv-alex-morgan.pdf --letter samples/letter.txt --analysis samples/analysis.json
+node bin/jobtrail.js resume --cv samples/cv-alex-morgan.txt --plan samples/resume-plan.json --analysis samples/analysis.json --job samples/job-frontend.txt --out cv.docx --pdf cv.pdf
+node bin/jobtrail.js resume --cv samples/cv-alex-morgan.txt --plan samples/resume-plan-overstated.json --analysis samples/analysis.json --job samples/job-frontend.txt --out cv.docx
 ```
+
+`resume-plan.json` is an honest tailored CV for this ad: it passes and is written.
+`resume-plan-overstated.json` is the same CV pushed too far ("5 years", Next.js, GraphQL, Cypress,
+"led a team of 4", fintech, earlier dates, "team lead"): nothing is written, and each claim is named.
 
 What the checks catch:
 - **match.** It changes three of the agent's claims, and the score is 61 (fair).
