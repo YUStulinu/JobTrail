@@ -1,8 +1,8 @@
 # JobTrail
 
-> **Use it from your AI agent.** The [Tailor Your Resume & CV to a Job Ad: ATS Match, Cover Letter](https://agensi.io/skills/tailor-your-resume-cv-to-a-job-ad-ats-match-cover-letter) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/GAl5X) and [Gumroad](https://iustinprodan.gumroad.com/l/pufwga).
+> **Use it from your AI agent.** The [Tailor Your Resume & CV to a Job Ad: ATS Match, Cover Letter](https://agensi.io/skills/tailor-your-resume-cv-to-a-job-ad-ats-match-cover-letter) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/GAl5X), [Gumroad](https://iustinprodan.gumroad.com/l/pufwga) and [AgentAlley](https://agentalley.io/item/?slug=jobtrail-cv-match-and-cover-letters-with-checked-claims).
 
-> **Try it free first.** [JobTrail Lite](https://agensi.io/skills/free-cv-match-cover-letter-ats-keywords-from-job-ad) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/tGZV9) and [Gumroad](https://iustinprodan.gumroad.com/l/jobtrail-lite).
+> **Try it free first.** [JobTrail Lite](https://agensi.io/skills/free-cv-match-cover-letter-ats-keywords-from-job-ad) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/tGZV9), [Gumroad](https://iustinprodan.gumroad.com/l/jobtrail-lite) and [AgentAlley](https://agentalley.io/item/?slug=jobtrail-lite-free-cv-vs-job-ad-and-cover-letter).
 
 A job application tracker for people actually job hunting. Track every application on a Kanban board, see exactly how your CV matches each job ad — keyword by keyword, the way an applicant tracking system (ATS) reads it — and draft a cover letter built only from your real experience.
 
