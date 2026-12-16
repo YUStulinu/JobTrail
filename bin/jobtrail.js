@@ -8,12 +8,18 @@
  *   jobtrail match --cv CV_FILE --analysis FILE [--job JOB_FILE]
  *                                                  claims checked against the CV, score by a fixed formula
  *   jobtrail letter --cv CV_FILE --letter FILE [--notes FILE] [--analysis FILE] [--out letter.docx|letter.pdf]
- *                                                  numbers and skills in a cover letter that the CV does not show;
- *                                                  --out writes the letter only when the check passes
+ *                   [--approve CODE]               numbers and skills in a cover letter that the CV does not show;
+ *                                                  --out writes the letter only when the check passes and the
+ *                                                  user approved this exact text (--approve CODE)
  *   jobtrail resume --cv CV_FILE --plan FILE [--analysis FILE] [--job JOB_FILE]
- *                   [--out cv.docx] [--pdf cv.pdf] [--md cv.md] [--paper a4|letter]
+ *                   [--out cv.docx] [--pdf cv.pdf] [--md cv.md] [--paper a4|letter] [--approve CODE]
  *                                                  a complete tailored CV, every line checked against the CV,
  *                                                  written as Word/PDF/Markdown only when nothing is left to fix
+ *                                                  and the user approved this exact text
+ *
+ * Approve before final: a check that passes answers with approval.code, the full text and the lines that
+ * differ from the CV. The agent shows them to the user; only after the user says yes does it run the same
+ * command again with --approve CODE. The code is a hash of the checked text, so any later edit needs a new yes.
  *   jobtrail resume --cv CV_FILE --analysis FILE [--out cv.docx] [--pdf cv.pdf]
  *                                                  without a plan: the CV with the analysis's checked rewrites
  *
@@ -23,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const { extractText, checkCvHealth } = require('../lib/parse');
 const { checkMatch, checkLetter, SCHEMA } = require('../lib/check');
-const { checkResume, resumeFromAnalysis, letterBlocks, blocksToMarkdown, RESUME_SCHEMA } = require('../lib/resume');
+const { checkResume, resumeFromAnalysis, letterBlocks, blocksToMarkdown, blocksToText, approvalCode, changedLines, RESUME_SCHEMA } = require('../lib/resume');
 const { docxFromBlocks } = require('../lib/docx');
 const { pdfFromBlocks } = require('../lib/pdf');
 
@@ -103,6 +109,20 @@ async function writeOut(blocks, { out, paper, title }) {
   fail(`--out must end in .docx, .pdf, .md or .txt: ${out}`);
 }
 
+/** What the user must see before saying yes, and the code that stands for that yes. */
+function approvalFor(text, cv) {
+  const r = { code: approvalCode(text), text };
+  if (cv) r.changedFromCv = changedLines(text, cv);
+  r.next = 'Show the user this text' + (cv ? ' and changedFromCv' : '') + '. Only after they approve, run the same command again with --approve ' + r.code + '.';
+  return r;
+}
+
+function notApproved(given) {
+  return given
+    ? 'Nothing written: --approve ' + given + ' is not the code of this text (it changed since the user approved it). Show the new text and ask again.'
+    : 'Nothing written yet: the user has not approved this text. Show approval.text, then run again with --approve approval.code.';
+}
+
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const a = args(rest);
@@ -131,9 +151,12 @@ async function main() {
       const notes = a.notes ? readFile(a.notes).toString('utf8') : '';
       const analysis = a.analysis ? readJson(a.analysis) : null;
       const result = checkLetter(letter, await cvText(a.cv), notes, analysis);
+      if (result.ok) result.approval = approvalFor(blocksToText(letterBlocks(letter)), '');
       if (a.out) {
-        result.written = result.ok ? await writeOut(letterBlocks(letter), { out: a.out, paper: a.paper, title: 'Cover letter' }) : [];
+        const approved = result.ok && a.approve === result.approval.code;
+        result.written = approved ? await writeOut(letterBlocks(letter), { out: a.out, paper: a.paper, title: 'Cover letter' }) : [];
         if (!result.ok) result.notWritten = 'Fix numbersNotInCv and skillsNotInCv first, then run again.';
+        else if (!approved) result.notWritten = notApproved(a.approve);
       }
       emit(result);
       break;
@@ -152,7 +175,11 @@ async function main() {
       }
       const title = (result.blocks.find((b) => b.type === 'name') || {}).text || 'CV';
       const files = [];
-      if (result.ok) {
+      if (result.ok) result.approval = approvalFor(result.text || blocksToText(result.blocks), cv);
+      const wants = a.out || a.pdf || a.md;
+      if (result.ok && wants && a.approve !== result.approval.code) {
+        result.notWritten = notApproved(a.approve);
+      } else if (result.ok) {
         if (a.out) files.push(...await writeOut(result.blocks, { out: a.out, paper: a.paper, title }));
         if (a.pdf) files.push(...await writeOut(result.blocks, { out: a.pdf, paper: a.paper, title }));
         if (a.md) { fs.writeFileSync(a.md, blocksToMarkdown(result.blocks), 'utf8'); files.push({ file: a.md }); }

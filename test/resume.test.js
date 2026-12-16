@@ -109,8 +109,10 @@ test('command line: writes the files only when the check passes', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jobtrail-'));
   const bin = path.join(__dirname, '..', 'bin', 'jobtrail.js');
   const s = (f) => path.join(__dirname, '..', 'samples', f);
-  const good = JSON.parse(execFileSync(process.execPath, [bin, 'resume', '--cv', s('cv-alex-morgan.txt'), '--plan', s('resume-plan.json'),
-    '--analysis', s('analysis.json'), '--job', s('job-frontend.txt'), '--out', path.join(dir, 'cv.docx'), '--pdf', path.join(dir, 'cv.pdf')]));
+  const goodArgs = [bin, 'resume', '--cv', s('cv-alex-morgan.txt'), '--plan', s('resume-plan.json'),
+    '--analysis', s('analysis.json'), '--job', s('job-frontend.txt'), '--out', path.join(dir, 'cv.docx'), '--pdf', path.join(dir, 'cv.pdf')];
+  const code = JSON.parse(execFileSync(process.execPath, goodArgs)).approval.code;
+  const good = JSON.parse(execFileSync(process.execPath, [...goodArgs, '--approve', code]));
   assert.equal(good.ok, true);
   assert.equal(good.written[0].readBack, 'same text as checked');
   assert.ok(fs.existsSync(path.join(dir, 'cv.pdf')));

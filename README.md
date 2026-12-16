@@ -35,6 +35,7 @@ AI models sometimes claim things that aren't there. For a tool that shapes your 
 - **The score is computed by a fixed formula**, not written by the AI: required items weigh 3×, nice-to-haves 1×, partial coverage counts half. Same CV + same ad → same number.
 - **Invented numbers are flagged.** Any figure in the tailored summary or cover letter that doesn't appear in your CV (or your notes) is highlighted for you to check.
 - **Rewrites can only rework lines that exist.** A suggested rewrite whose "original" isn't in your CV is discarded.
+- **Nothing is final until you approve it.** On the command line the tailored CV and the cover letter are checked first and shown to you with every changed line; the Word and PDF files are written only with the approval code of that exact text, so an edit after your yes needs a new yes.
 - **The tailored CV adds nothing.** A rewrite goes into the file only if its numbers are the numbers of the line it rewrites, every tool or acronym it names is in your CV, and it doesn't turn "worked with" into "led" or "managed". The rest stays as you wrote it.
 - Matching handles Romanian diacritics (experiență = experienta) and technical names (C++, C#, .NET, Node.js, CI/CD), and won't mistake "Java" for "JavaScript".
 
@@ -53,7 +54,15 @@ node bin/jobtrail.js match --cv my-cv.pdf --analysis analysis.json --job ad.txt
 node bin/jobtrail.js letter --cv my-cv.pdf --letter letter.txt --notes notes.txt --analysis analysis.json --out letter.docx
 node bin/jobtrail.js resume --cv my-cv.pdf --plan resume.json --analysis analysis.json --job ad.txt \
   --out cv-tailored.docx --pdf cv-tailored.pdf --md cv-tailored.md
+# nothing is written yet: show the user approval.text and approval.changedFromCv, then after their yes
+node bin/jobtrail.js resume ... --approve <approval.code>
 ```
+
+**Approve before final.** `resume` and `letter --out` write no file on the first run. A check that
+passes answers with `approval`: the full text, the lines that differ from the CV (`changedFromCv`)
+and a `code`, the first 10 hex digits of the text's SHA-256. The files are written only when the same
+command is run again with `--approve <code>`; if the text changed after the user approved it, the code
+no longer matches and nothing is written.
 
 - **`match`** applies the checks above to the agent's analysis:
   - a claim whose quote is not in the CV is downgraded;
@@ -167,6 +176,7 @@ jobtrail/
 │   ├── scoring.test.js  # tests for matching and scoring
 │   ├── check.test.js    # tests for the command line's checks, on the samples
 │   ├── resume.test.js   # the tailored CV, the Word and PDF files, on the samples
+│   ├── approve.test.js  # no file is written before the user approves that exact text
 │   └── parse-store.test.js
 ├── .env.example
 └── package.json
