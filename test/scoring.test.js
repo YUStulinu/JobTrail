@@ -74,6 +74,10 @@ test('corrects the AI in both directions and scores deterministically', () => {
   assert.equal(r.bulletSuggestions.length, 1, 'rewrite of a line not in the CV is dropped');
   assert.deepEqual(r.summaryUncheckedNumbers, ['5']);
   assert.deepEqual(r.keywordsToAdd, ['GraphQL']);
+  // Kubernetes lost its invented quote, so it is asked, not rephrased
+  assert.deepEqual(r.keywordPlan.map((k) => [k.keyword, k.action]),
+    [['Kubernetes', 'ask'], ['PostgreSQL', 'rephrase'], ['GraphQL', 'leave_out']]);
+  assert.equal(r.keywordPlan[1].cvLine, 'Databases: MySQL');
   // required (weight 3): 1 + 1 + 0.5 = 2.5 of 3 → 7.5 / 9; preferred (weight 1): 0.5 of 2 → 8 / 11
   assert.equal(r.score, 73);
   assert.deepEqual(buildResult(ai, cvText).score, r.score, 'same input, same score');

@@ -71,7 +71,9 @@ no longer matches and nothing is written.
   - the score comes from the fixed formula.
 
   It also lists, under `checks`, every change it made, and any requirement not worded as in the
-  ad, since ATS software matches the ad's literal keywords.
+  ad, since ATS software matches the ad's literal keywords. `keywordPlan` sorts every keyword
+  the CV does not fully show into `rephrase` (a related CV line exists, quoted), `ask` (required,
+  not shown: add only if the user confirms it) or `leave_out` (preferred, not shown).
 - **`letter`** flags every number in a cover letter that is not in the CV or the candidate's notes.
   Given the analysis, it also flags every requirement the letter names that the CV does not
   show. With `--out`, it writes the letter as .docx or .pdf, only once nothing is flagged.
