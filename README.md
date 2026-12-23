@@ -1,6 +1,6 @@
 # JobTrail
 
-> **Use it from your AI agent.** The [Tailor Your Resume & CV to a Job Ad: ATS Match, Cover Letter](https://agensi.io/skills/tailor-your-resume-cv-to-a-job-ad-ats-match-cover-letter) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/GAl5X), [Gumroad](https://iustinprodan.gumroad.com/l/pufwga) and [AgentAlley](https://agentalley.io/item/?slug=jobtrail-cv-match-and-cover-letters-with-checked-claims).
+> **Use it from your AI agent.** The [Resume Tailor: Match Your CV to a Job Description, ATS Check](https://agensi.io/skills/resume-tailor-match-your-cv-to-a-job-description-ats-check) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/GAl5X), [Gumroad](https://iustinprodan.gumroad.com/l/pufwga) and [AgentAlley](https://agentalley.io/item/?slug=jobtrail-cv-match-and-cover-letters-with-checked-claims).
 
 > **Try it free first.** [JobTrail Lite](https://agensi.io/skills/free-cv-match-cover-letter-ats-keywords-from-job-ad) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/tGZV9), [Gumroad](https://iustinprodan.gumroad.com/l/jobtrail-lite) and [AgentAlley](https://agentalley.io/item/?slug=jobtrail-lite-free-cv-vs-job-ad-and-cover-letter).
 
@@ -97,8 +97,17 @@ not a quote of "3 years of React", however many words match.
 
 The [releases](https://github.com/YUStulinu/JobTrail/releases) hold `jobtrail` with its
 dependencies for Linux, Windows and macOS, so it needs only Node.js 18+. [samples/](samples/) has a
-worked example. The skill that teaches an agent to use it is on
-[Agensi](https://agensi.io/skills/tailor-your-resume-cv-to-a-job-ad-ats-match-cover-letter).
+worked example.
+
+The [skill for AI agents](https://agensi.io/skills/resume-tailor-match-your-cv-to-a-job-description-ats-check) has its
+own copy of the checks (Node.js, no packages), so it also works without this app. It does more than
+the commands above:
+- it reads a PDF CV itself, and shows the text that a simple parser gets from it;
+- it counts your years of experience from the dates in the CV, with overlapping jobs counted once;
+- it ranks several job ads for one CV, and shows the missing skills that keep coming back;
+- it shows each old line of the CV next to the new one before you approve, and keeps a page limit;
+- it writes an interview sheet where each answer names the CV or notes lines it comes from;
+- it keeps a log of your applications, with follow-up dates in a calendar file.
 
 ## Setup
 
