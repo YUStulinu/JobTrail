@@ -215,3 +215,7 @@ The release ([.github/workflows/release.yml](.github/workflows/release.yml)) pac
 ## License
 
 MIT ([LICENSE](LICENSE)).
+
+---
+
+[Commit history](https://github.com/YUStulinu/JobTrail/commits/main/) · [Contributors](https://github.com/YUStulinu/JobTrail/graphs/contributors)
