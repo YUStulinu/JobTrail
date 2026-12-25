@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Verifică CV-ul cu anunțul de angajare: ce competențe lipsesc</title>
+<meta name="description" content="Lipești anunțul și adaugi CV-ul. Pagina marchează fiecare competență din anunț pe care o are CV-ul și fiecare care lipsește. Gratuit, fără cont, iar CV-ul rămâne pe calculatorul tău.">
+<link rel="canonical" href="https://yustulinu.github.io/JobTrail/ro/">
+<link rel="alternate" hreflang="ro" href="https://yustulinu.github.io/JobTrail/ro/">
+<link rel="alternate" hreflang="en" href="https://yustulinu.github.io/JobTrail/">
+<link rel="alternate" hreflang="x-default" href="https://yustulinu.github.io/JobTrail/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verifică CV-ul cu anunțul de angajare: ce competențe lipsesc">
+<meta property="og:description" content="Lipești anunțul și adaugi CV-ul. Pagina marchează fiecare competență din anunț pe care o are CV-ul și fiecare care lipsește. Gratuit, fără cont, iar CV-ul rămâne pe calculatorul tău.">
+<meta property="og:url" content="https://yustulinu.github.io/JobTrail/ro/">
+<meta property="og:image" content="https://yustulinu.github.io/JobTrail/preview-ro.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://github.com/YUStulinu/JobTrail">JobTrail</a>
+  <a href="../" hreflang="en" lang="en">English</a>
+</header>
+
+<main>
+  <h1>CV-ul tău spune ce cere anunțul?</h1>
+  <p class="lead">Lipește anunțul și adaugă CV-ul. Competențele scrise în CV devin verzi în anunț, iar cele care lipsesc sunt subliniate. CV-ul se citește aici, în browser, și nu se trimite nicăieri.</p>
+
+  <p class="example" id="example"><span>Acesta este un exemplu.</span> <button type="button" class="primary" id="clear">Încep cu ale mele</button></p>
+
+  <div class="desk">
+    <section class="sheet" aria-labelledby="ad-title">
+      <div class="sheet-head">
+        <h2 id="ad-title">Anunțul</h2>
+        <button type="button" class="plain" id="toggle" hidden>Modifică anunțul</button>
+      </div>
+      <textarea id="ad" aria-labelledby="ad-title" aria-describedby="ad-hint" spellcheck="false"></textarea>
+      <div class="marked" id="marked" tabindex="0" role="region" aria-labelledby="ad-title" hidden></div>
+      <p class="hint" id="ad-hint">Lipește tot anunțul, cu titluri cu tot.</p>
+    </section>
+
+    <section class="sheet" id="drop" aria-labelledby="cv-title">
+      <div class="sheet-head">
+        <h2 id="cv-title">CV-ul tău</h2>
+        <label class="file"><input type="file" id="file" accept=".pdf,.docx,.txt,.md"><span>Deschide un fișier PDF, Word sau text</span></label>
+      </div>
+      <textarea id="cv" aria-labelledby="cv-title" aria-describedby="cv-hint" spellcheck="false"></textarea>
+      <p class="hint" id="cv-hint">Sau trage fișierul aici, sau lipește textul.</p>
+      <p class="status" id="status" role="status"></p>
+    </section>
+  </div>
+
+  <section id="result" class="result">
+    <p class="verdict" id="verdict" role="status"></p>
+    <div id="details"></div>
+    <form id="add" class="add">
+      <label for="term">Adaugă o competență pe care pagina nu a văzut-o</label>
+      <span><input id="term" maxlength="60" autocomplete="off"><button type="submit">Adaugă</button></span>
+    </form>
+    <div id="checks" class="checks"></div>
+  </section>
+
+  <section class="letter">
+    <h2 id="letter-title">Verifică o scrisoare de intenție</h2>
+    <p id="letter-hint">Lipește o scrisoare, de exemplu una scrisă de AI. Pagina arată numerele și competențele din ea care nu apar în CV.</p>
+    <textarea id="letter" aria-labelledby="letter-title" aria-describedby="letter-hint" spellcheck="false"></textarea>
+    <div id="letter-result" role="status"></div>
+  </section>
+
+  <div class="after">
+    <section>
+      <h2>Ce nu face pagina</h2>
+      <p>Compară nume, nu experiență: nu poate spune cât de bine stăpânești ceva și nu cunoaște toate competențele. Fiecare program de recrutare și fiecare recrutor are regulile lui. Adaugă o competență în CV doar dacă o ai.</p>
+    </section>
+    <section>
+      <h2>Vrei și CV-ul rescris?</h2>
+      <p>JobTrail este un skill pentru Claude Code, Codex, Cursor și alți agenți AI. Rescrie CV-ul și scrie scrisoarea pentru un anunț, apoi verifică numerele și uneltele din ele cu CV-ul tău, înainte să primești fișierul Word sau PDF. <a href="https://agensi.io/skills/resume-tailor-ats-resume-checker-cover-letter-writer">JobTrail pe Agensi, 5 $</a>, sau încearcă întâi <a href="https://agensi.io/skills/free-cv-match-cover-letter-ats-keywords-from-job-ad">versiunea Lite gratuită</a> (paginile lor sunt în engleză).</p>
+    </section>
+  </div>
+
+  <section class="faq">
+    <div><h2>Ce este un ATS?</h2><p>Programul în care o firmă ține aplicările primite. Transformă fișierul tău în text simplu, iar recrutorii caută des în acel text după competențe. Un nume care nu apare în text nu este găsit.</p></div>
+    <div><h2>CV-ul trebuie să aibă toate competențele din anunț?</h2><p>Nu. Uită-te la cele subliniate: dacă ai competența, scrie-o ca în anunț. Dacă nu o ai, nu o trece, iar pentru una obligatorie spune în scrisoare cum ai învăța-o.</p></div>
+    <div><h2>Unde ajunge CV-ul meu?</h2><p>Nicăieri. Fișierul este deschis de un script din browserul tău. Pagina nu are server propriu și nici contor de vizitatori, iar regulile ei de securitate o opresc să trimită date la altă adresă. Stă pe GitHub, care vede doar că pagina a fost deschisă.</p></div>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/YUStulinu/JobTrail">Codul sursă pe GitHub</a>
+  <a href="https://github.com/YUStulinu/JobTrail/issues/new">Semnalează o greșeală</a>
+</footer>
+<script type="application/json" id="words">{"adTitle":"Anunțul","edit":"Modifică anunțul","marks":"Arată marcajele","ui":{"ofSkills":"CV-ul tău are {n} din cele {total} competențe din anunț.","all":"CV-ul tău are toate cele {total} competențe găsite în anunț.","none":"Nu am găsit competențe în acest anunț. Adaugă-le mai jos pe cele pe care le vezi.","noCv":"Anunțul are {total} competențe. Adaugă CV-ul ca să vezi pe care le are.","noAd":"Lipește un anunț ca să începi.","missing":"Lipsesc din CV","required":"Cerute","nice":"Constituie avantaj","found":"Apar în CV","guess":"poate o competență","remove":"Nu e o competență: scoate {name}","add":"Adaugă o competență pe care pagina nu a văzut-o","addButton":"Adaugă","years":"Ani de experiență","adSays":"Anunțul spune","cvSays":"CV-ul spune","quote":"„{text}”","cvNoYears":"CV-ul nu dă un număr de ani.","problems":"Ce poate încurca programele care citesc CV-ul","noProblems":"Nicio problemă de citire: datele de contact, titlurile și lungimea sunt în regulă.","seen":"Mai sus e textul pe care îl citesc programele din {name}. Dacă aici lipsesc sau se amestecă cuvinte, s-ar putea să nu le găsească nici recrutorii.","letterTitle":"Verifică o scrisoare de intenție","letterHint":"Lipește o scrisoare, de exemplu una scrisă de AI. Pagina arată numerele și competențele din ea care nu apar în CV.","letterOk":"Toate numerele și competențele din scrisoare apar și în CV.","letterNumbers":"Numere care nu apar în CV","letterSkills":"Competențe care nu apar în CV","reading":"Citesc {name}…","badFile":"Fișierul nu a putut fi citit. Salvează-l ca PDF, Word (.docx) sau text, sau lipește textul.","oldDoc":"Fișierele .doc vechi nu pot fi citite aici. Salvează-l întâi ca .docx sau PDF.","tooBig":"Fișierul are peste 15 MB. Exportă un PDF mai mic sau lipește textul.","locked":"PDF-ul are parolă. Salvează o copie fără parolă sau lipește textul.","problem":{"little-text":"S-a citit foarte puțin text. Dacă CV-ul e scanat sau e o imagine, programele nu îl pot citi: exportă un PDF sau un fișier Word cu text real.","long":"CV-ul e lung, cam 3 pagini sau mai mult. Pentru majoritatea joburilor, norma e una sau două pagini.","no-email":"Nu am găsit adresa de e-mail ca text simplu.","no-phone":"Nu am găsit numărul de telefon ca text simplu.","no-experience":"Nu am găsit un titlu precum „Experiență”.","no-education":"Nu am găsit un titlu precum „Educație”.","no-skills":"Nu am găsit un titlu precum „Competențe”."}},"sample":{"ad":"Contabil financiar, Craiova\n\nCăutăm un coleg pentru departamentul financiar al unei firme de distribuție.\n\nCerințe:\n- Studii superioare economice\n- Minimum 3 ani de experiență în contabilitate\n- Excel nivel avansat, inclusiv tabele pivot\n- Experiență cu SAGA sau WinMentor\n- Declarații fiscale și reconcilieri bancare\n- Limba engleză, nivel mediu\n\nConstituie avantaj:\n- Salarizare și Revisal\n- Permis de conducere\n\nBeneficii:\n- Tichete de masă, cursuri de limba germană","cv":"Ioana Exemplu\nContabilă\nioana.exemplu@example.com | 0700 000 000\n\nProfil\nContabilă cu 4 ani de experiență în firme mici de comerț. Lucrez ordonat, respect termenele și explic clar cifrele celor care nu lucrează în contabilitate.\n\nExperiență profesională\nContabilă, Magazin Exemplu SRL, Craiova (2022 - prezent)\n- Țin evidența primară pentru 6 firme, cu aproximativ 300 de documente pe lună.\n- Fac reconcilierea conturilor bancare și balanța lunară în SAGA.\n- Întocmesc statele de plată pentru 25 de angajați împreună cu un coleg.\n- Pregătesc documentele pentru controale și răspund la întrebările clienților despre facturi.\n- Am redus timpul de închidere a lunii de la 9 la 5 zile.\n\nAsistent contabil, Birou Exemplu SRL, Craiova (2021 - 2022)\n- Am emis facturi și am introdus datele din documente în Excel.\n- Am arhivat documentele a 12 firme și am urmărit termenele de plată.\n- Am verificat extrasele de cont cu facturile primite și am semnalat diferențele.\n\nEducație\nLicență în Contabilitate, Universitatea din Craiova, 2021\nCurs de Excel pentru contabili, 40 de ore, 2022\n\nCompetențe\nExcel, SAGA, facturare, reconcilieri, lucru cu termene\nLimbi: engleză (B1)","letter":"Am 7 ani de experiență în contabilitate și lucrez zilnic în SAGA și Excel. Am redus închiderea lunii la 5 zile și cunosc WinMentor."}}</script>
+<script src="../match.js" defer></script>
+<script src="../app.js" defer></script>
+</body>
+</html>

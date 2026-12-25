@@ -6,6 +6,14 @@
 
 A job application tracker for people actually job hunting. Track every application on a Kanban board, see exactly how your CV matches each job ad — keyword by keyword, the way an applicant tracking system (ATS) reads it — and draft a cover letter built only from your real experience.
 
+## Try it in the browser
+
+**[CV and job ad checker](https://yustulinu.github.io/JobTrail/)** ([în română](https://yustulinu.github.io/JobTrail/ro/)): paste a job ad, open your CV, and the page marks every skill in the ad that your CV names and every one it leaves out. No AI, no account, and the CV is not sent anywhere. It also lists the numbers and skills in a cover letter that your CV does not have.
+
+It compares names only. The app below reads the ad with an AI model, writes the CV and the letter, and checks them.
+
+The page is built from `lib/` and `page/` into `docs/` with `node page/build.js`.
+
 ## What it does
 
 **Board** — five columns: Saved, Applied, Interviewing, Offer, Rejected. Drag cards between columns or reorder them. Moving a card to Applied stamps the date and sets a follow-up reminder a week out; overdue follow-ups show up on the card and in the summary line.

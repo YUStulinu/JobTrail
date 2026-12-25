@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CV and job ad checker: which skills your CV leaves out</title>
+<meta name="description" content="Paste a job ad and add your CV. The page marks every skill in the ad that your CV names and every one it does not. Free, no account, and your CV stays on your computer.">
+<link rel="canonical" href="https://yustulinu.github.io/JobTrail/">
+<link rel="alternate" hreflang="en" href="https://yustulinu.github.io/JobTrail/">
+<link rel="alternate" hreflang="ro" href="https://yustulinu.github.io/JobTrail/ro/">
+<link rel="alternate" hreflang="x-default" href="https://yustulinu.github.io/JobTrail/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CV and job ad checker: which skills your CV leaves out">
+<meta property="og:description" content="Paste a job ad and add your CV. The page marks every skill in the ad that your CV names and every one it does not. Free, no account, and your CV stays on your computer.">
+<meta property="og:url" content="https://yustulinu.github.io/JobTrail/">
+<meta property="og:image" content="https://yustulinu.github.io/JobTrail/preview-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://github.com/YUStulinu/JobTrail">JobTrail</a>
+  <a href="ro/" hreflang="ro" lang="ro">Română</a>
+</header>
+
+<main>
+  <h1>Does your CV say what the job ad asks for?</h1>
+  <p class="lead">Paste the ad and add your CV. Skills your CV names turn green in the ad, and the ones it leaves out are underlined. Your CV is read here in the browser and is not sent anywhere.</p>
+
+  <p class="example" id="example"><span>You are looking at an example.</span> <button type="button" class="primary" id="clear">Start with my own</button></p>
+
+  <div class="desk">
+    <section class="sheet" aria-labelledby="ad-title">
+      <div class="sheet-head">
+        <h2 id="ad-title">Job ad</h2>
+        <button type="button" class="plain" id="toggle" hidden>Edit the ad</button>
+      </div>
+      <textarea id="ad" aria-labelledby="ad-title" aria-describedby="ad-hint" spellcheck="false"></textarea>
+      <div class="marked" id="marked" tabindex="0" role="region" aria-labelledby="ad-title" hidden></div>
+      <p class="hint" id="ad-hint">Paste the whole ad, headings included.</p>
+    </section>
+
+    <section class="sheet" id="drop" aria-labelledby="cv-title">
+      <div class="sheet-head">
+        <h2 id="cv-title">Your CV</h2>
+        <label class="file"><input type="file" id="file" accept=".pdf,.docx,.txt,.md"><span>Open a PDF, Word or text file</span></label>
+      </div>
+      <textarea id="cv" aria-labelledby="cv-title" aria-describedby="cv-hint" spellcheck="false"></textarea>
+      <p class="hint" id="cv-hint">Or drop the file here, or paste the text.</p>
+      <p class="status" id="status" role="status"></p>
+    </section>
+  </div>
+
+  <section id="result" class="result">
+    <p class="verdict" id="verdict" role="status"></p>
+    <div id="details"></div>
+    <form id="add" class="add">
+      <label for="term">Add a skill the page missed</label>
+      <span><input id="term" maxlength="60" autocomplete="off"><button type="submit">Add</button></span>
+    </form>
+    <div id="checks" class="checks"></div>
+  </section>
+
+  <section class="letter">
+    <h2 id="letter-title">Check a cover letter</h2>
+    <p id="letter-hint">Paste a letter, for example one written by an AI. The page lists numbers and skills in it that your CV does not have.</p>
+    <textarea id="letter" aria-labelledby="letter-title" aria-describedby="letter-hint" spellcheck="false"></textarea>
+    <div id="letter-result" role="status"></div>
+  </section>
+
+  <div class="after">
+    <section>
+      <h2>What this page does not do</h2>
+      <p>It compares names, not experience: it cannot tell how well you know a skill, and it does not know every skill there is. Real ATS software and recruiters each have their own rules. Add a skill to your CV only if you have it.</p>
+    </section>
+    <section>
+      <h2>Need the CV rewritten too?</h2>
+      <p>JobTrail is a skill for Claude Code, Codex, Cursor and other AI agents. It rewrites your CV and writes the cover letter for one ad, then checks the numbers and tools in them against your CV before you get the Word or PDF file. <a href="https://agensi.io/skills/resume-tailor-ats-resume-checker-cover-letter-writer">JobTrail on Agensi, $5</a>, or try the <a href="https://agensi.io/skills/free-cv-match-cover-letter-ats-keywords-from-job-ad">free Lite version</a> first.</p>
+    </section>
+  </div>
+
+  <section class="faq">
+    <div><h2>What is an ATS?</h2><p>Applicant tracking software: the program where a company keeps the applications it gets. It turns your file into plain text, and recruiters often search that text by skill. A name that is not in the text is not found.</p></div>
+    <div><h2>Should my CV contain every skill in the ad?</h2><p>No. Check the underlined ones: if you have the skill, write it the way the ad does. If you do not, leave it out and, for a required one, say in the letter how you would learn it.</p></div>
+    <div><h2>Where does my CV go?</h2><p>Nowhere. The file is opened by a script in your browser. The page has no server of its own and no visitor counter, and its security rules block it from sending data to another address. GitHub hosts it and can see only that the page was opened.</p></div>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/YUStulinu/JobTrail">Source code on GitHub</a>
+  <a href="https://github.com/YUStulinu/JobTrail/issues/new">Report a mistake</a>
+</footer>
+<script type="application/json" id="words">{"adTitle":"Job ad","edit":"Edit the ad","marks":"Show the marks","ui":{"ofSkills":"Your CV names {n} of the {total} skills in this ad.","all":"Your CV names all {total} skills found in this ad.","none":"No skill names were found in this ad. Add the ones you see below.","noCv":"This ad names {total} skills. Add your CV to see which ones it has.","noAd":"Paste a job ad to start.","missing":"Not in your CV","required":"Asked for","nice":"Nice to have","found":"In your CV","guess":"maybe a skill","remove":"Not a skill: remove {name}","add":"Add a skill the page missed","addButton":"Add","years":"Years of experience","adSays":"The ad says","cvSays":"Your CV says","quote":"“{text}”","cvNoYears":"Your CV does not give a number of years.","problems":"What can trip up the software that reads your CV","noProblems":"No reading problems found: contact details, headings and length look fine.","seen":"Above is the text that software reads in {name}. If words are missing or mixed up here, recruiters may not find them either.","letterTitle":"Check a cover letter","letterHint":"Paste a letter, for example one written by an AI. The page lists numbers and skills in it that your CV does not have.","letterOk":"Every number and skill in the letter is also in your CV.","letterNumbers":"Numbers not in your CV","letterSkills":"Skills not in your CV","reading":"Reading {name}…","badFile":"This file could not be read. Save it as PDF, Word (.docx) or text, or paste the text.","oldDoc":"Old .doc files cannot be read here. Save it as .docx or PDF first.","tooBig":"This file is over 15 MB. Export a smaller PDF, or paste the text.","locked":"This PDF has a password. Save a copy without it, or paste the text.","problem":{"little-text":"Very little text could be read. If the CV is a scan or an image, software cannot read it: export a PDF or Word file with real text.","long":"The CV is long, about 3 pages or more. One or two pages is the norm for most jobs.","no-email":"No e-mail address was found as plain text.","no-phone":"No phone number was found as plain text.","no-experience":"No heading such as \"Experience\" was found.","no-education":"No heading such as \"Education\" was found.","no-skills":"No heading such as \"Skills\" was found."}},"sample":{"ad":"Senior Frontend Engineer - Fintech, London (hybrid)\n\nYou will build the web app our customers use to manage their money.\n\nRequirements\n- 4+ years of professional experience as a frontend developer\n- Strong React and TypeScript\n- Experience with Next.js\n- Testing with Jest or Cypress\n- Experience with REST APIs and GraphQL\n- Accessibility (WCAG)\n- Git and code review\n\nNice to have\n- Experience in fintech or payments\n- PostgreSQL\n- Mentoring junior developers","cv":"Alex Morgan\nFrontend Developer\nalex.morgan@example.com | +44 7700 900123 | linkedin.com/in/alexmorgan-example\n\nSummary\nFrontend developer with 3 years of experience building web applications in React and TypeScript.\n\nWork Experience\nFrontend Developer, Brightline Analytics, London (2023 - present)\n- Built a React and TypeScript dashboard used by 40 internal teams.\n- Cut page load time by 35% by splitting bundles and lazy-loading charts.\n- Wrote unit tests with Jest and React Testing Library; coverage went from 20% to 75%.\n- Worked with designers in Figma to build an accessible component library.\n\nJunior Web Developer, Northgate Retail, Manchester (2022 - 2023)\n- Maintained the online shop in JavaScript, HTML and CSS.\n- Moved product pages from jQuery to React.\n\nProjects\n- Budget Buddy: a personal budgeting web app in React and TypeScript with charts and CSV import, used by about 300 people.\n- Open-source contributions to a date-picker component: keyboard navigation and screen-reader labels.\n\nEducation\nBSc Computer Science, University of Leeds, 2022\n\nSkills\nReact, TypeScript, JavaScript, HTML, CSS, Jest, React Testing Library, Git, REST APIs, Figma, MySQL\nLanguages: English (native), Spanish (B2)","letter":"I have 5 years of experience with React and TypeScript, and I cut page load time by 35%. I would enjoy bringing my GraphQL work to your team."}}</script>
+<script src="match.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

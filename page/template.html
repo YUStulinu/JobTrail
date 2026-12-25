@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{site}}{{path}}">
+<link rel="alternate" hreflang="{{lang}}" href="{{site}}{{path}}">
+<link rel="alternate" hreflang="{{otherLang}}" href="{{site}}{{otherPath}}">
+<link rel="alternate" hreflang="x-default" href="{{site}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{site}}{{path}}">
+<meta property="og:image" content="{{site}}preview-{{lang}}.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{root}}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://github.com/YUStulinu/JobTrail">JobTrail</a>
+  <a href="{{other}}" hreflang="{{otherLang}}" lang="{{otherLang}}">{{otherName}}</a>
+</header>
+
+<main>
+  <h1>{{h1}}</h1>
+  <p class="lead">{{lead}}</p>
+
+  <p class="example" id="example"><span>{{example}}</span> <button type="button" class="primary" id="clear">{{clear}}</button></p>
+
+  <div class="desk">
+    <section class="sheet" aria-labelledby="ad-title">
+      <div class="sheet-head">
+        <h2 id="ad-title">{{adTitle}}</h2>
+        <button type="button" class="plain" id="toggle" hidden>{{edit}}</button>
+      </div>
+      <textarea id="ad" aria-labelledby="ad-title" aria-describedby="ad-hint" spellcheck="false"></textarea>
+      <div class="marked" id="marked" tabindex="0" role="region" aria-labelledby="ad-title" hidden></div>
+      <p class="hint" id="ad-hint">{{adHint}}</p>
+    </section>
+
+    <section class="sheet" id="drop" aria-labelledby="cv-title">
+      <div class="sheet-head">
+        <h2 id="cv-title">{{cvTitle}}</h2>
+        <label class="file"><input type="file" id="file" accept=".pdf,.docx,.txt,.md"><span>{{cvPick}}</span></label>
+      </div>
+      <textarea id="cv" aria-labelledby="cv-title" aria-describedby="cv-hint" spellcheck="false"></textarea>
+      <p class="hint" id="cv-hint">{{cvHint}}</p>
+      <p class="status" id="status" role="status"></p>
+    </section>
+  </div>
+
+  <section id="result" class="result">
+    <p class="verdict" id="verdict" role="status"></p>
+    <div id="details"></div>
+    <form id="add" class="add">
+      <label for="term">{{ui.add}}</label>
+      <span><input id="term" maxlength="60" autocomplete="off"><button type="submit">{{ui.addButton}}</button></span>
+    </form>
+    <div id="checks" class="checks"></div>
+  </section>
+
+  <section class="letter">
+    <h2 id="letter-title">{{ui.letterTitle}}</h2>
+    <p id="letter-hint">{{ui.letterHint}}</p>
+    <textarea id="letter" aria-labelledby="letter-title" aria-describedby="letter-hint" spellcheck="false"></textarea>
+    <div id="letter-result" role="status"></div>
+  </section>
+
+  <div class="after">
+    <section>
+      <h2>{{footH}}</h2>
+      <p>{{foot}}</p>
+    </section>
+    <section>
+      <h2>{{toolH}}</h2>
+      <p>{{tool}}</p>
+    </section>
+  </div>
+
+  <section class="faq">
+    {{faq}}
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/YUStulinu/JobTrail">{{source}}</a>
+  <a href="https://github.com/YUStulinu/JobTrail/issues/new">{{report}}</a>
+</footer>
+<script type="application/json" id="words">{{words}}</script>
+<script src="{{root}}match.js" defer></script>
+<script src="{{root}}app.js" defer></script>
+</body>
+</html>

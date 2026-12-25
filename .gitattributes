@@ -1,0 +1,2 @@
+docs/vendor/* -text linguist-vendored
+docs/match.js linguist-generated
